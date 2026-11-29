@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>像素田园诗 · Pixel Farm Tales</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 启动遮罩：浏览器要求用户交互后才能播放音频 -->
+  <div id="boot-screen">
+    <div class="boot-inner">
+      <h1 class="boot-title">像素田园诗</h1>
+      <p class="boot-sub">Pixel Farm Tales</p>
+      <p class="boot-tip">一款童话风种田网页游戏 · 16-bit 像素复古</p>
+      <button id="boot-btn" type="button">点击开始</button>
+      <div class="boot-keys">
+        <div><kbd>WASD</kbd> 移动</div>
+        <div><kbd>空格</kbd> 交互</div>
+        <div><kbd>1-8</kbd> 切换工具</div>
+        <div><kbd>左键</kbd> 使用工具</div>
+        <div><kbd>E</kbd> 背包</div>
+        <div><kbd>Q</kbd> 任务</div>
+        <div><kbd>Esc</kbd> 菜单</div>
+        <div><kbd>Shift</kbd> 加速跑</div>
+      </div>
+      <p class="boot-footer">v1.0 · 单文件 · 零依赖 · localStorage 自动存档</p>
+    </div>
+  </div>
+
+  <!-- 主游戏容器 -->
+  <div id="game-wrap" hidden>
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <!-- 顶部 HUD（DOM 叠层，便于文字渲染） -->
+    <div id="hud-top">
+      <div class="hud-cell" id="hud-date">
+        <span class="hud-icon" id="season-icon">🌸</span>
+        <span id="date-text">春 1日 · 第1年</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-icon">⚡</span>
+        <div class="bar"><div class="bar-fill" id="energy-bar"></div></div>
+        <span id="energy-text">100</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-icon">💰</span>
+        <span id="gold-text">500</span>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-icon" id="weather-icon">☀️</span>
+        <span id="time-text">06:00</span>
+      </div>
+    </div>
+
+    <!-- 底部快捷栏 -->
+    <div id="hotbar">
+      <div class="slot" data-slot="0"><span class="slot-key">1</span><span class="slot-icon" id="slot-0"></span><span class="slot-count" id="count-0"></span></div>
+      <div class="slot" data-slot="1"><span class="slot-key">2</span><span class="slot-icon" id="slot-1"></span><span class="slot-count" id="count-1"></span></div>
+      <div class="slot" data-slot="2"><span class="slot-key">3</span><span class="slot-icon" id="slot-2"></span><span class="slot-count" id="count-2"></span></div>
+      <div class="slot" data-slot="3"><span class="slot-key">4</span><span class="slot-icon" id="slot-3"></span><span class="slot-count" id="count-3"></span></div>
+      <div class="slot" data-slot="4"><span class="slot-key">5</span><span class="slot-icon" id="slot-4"></span><span class="slot-count" id="count-4"></span></div>
+      <div class="slot" data-slot="5"><span class="slot-key">6</span><span class="slot-icon" id="slot-5"></span><span class="slot-count" id="count-5"></span></div>
+      <div class="slot" data-slot="6"><span class="slot-key">7</span><span class="slot-icon" id="slot-6"></span><span class="slot-count" id="count-6"></span></div>
+      <div class="slot" data-slot="7"><span class="slot-key">8</span><span class="slot-icon" id="slot-7"></span><span class="slot-count" id="count-7"></span></div>
+    </div>
+
+    <!-- 右下菜单按钮 -->
+    <div id="menu-buttons">
+      <button class="menu-btn" data-menu="inventory" title="背包 [E]">🎒</button>
+      <button class="menu-btn" data-menu="quests" title="任务 [Q]">📜</button>
+      <button class="menu-btn" data-menu="shop" title="商店">🏪</button>
+      <button class="menu-btn" data-menu="save" title="存档">💾</button>
+      <button class="menu-btn" data-menu="settings" title="设置 [Esc]">⚙️</button>
+    </div>
+
+    <!-- 通用面板（背包/商店/对话/存档/设置共用） -->
+    <div id="panel-overlay" hidden>
+      <div id="panel">
+        <div id="panel-header">
+          <span id="panel-title">面板</span>
+          <button id="panel-close" type="button">×</button>
+        </div>
+        <div id="panel-body"></div>
+      </div>
+    </div>
+
+    <!-- 提示信息（toast） -->
+    <div id="toast"></div>
+
+    <!-- 节日/事件黑屏过场 -->
+    <div id="event-overlay" hidden>
+      <div id="event-text"></div>
+    </div>
+  </div>
+
+  <!-- 脚本（按依赖顺序加载） -->
+  <script src="js/data.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/systems.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

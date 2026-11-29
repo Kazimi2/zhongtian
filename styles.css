@@ -1,0 +1,551 @@
+/* 像素田园诗 · 全局样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #0C1F1A;
+  overflow: hidden;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #F5E6C8;
+}
+
+/* ─── 启动屏幕 ─── */
+#boot-screen {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #2A7A65 0%, #0C1F1A 70%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.6s ease-out;
+}
+
+.boot-inner {
+  text-align: center;
+  padding: 2rem;
+  max-width: 600px;
+}
+
+.boot-title {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #FFE066;
+  letter-spacing: 0.5rem;
+  text-shadow: 4px 4px 0 #1A1A2E, 0 0 30px rgba(255, 224, 102, 0.5);
+  margin-bottom: 0.5rem;
+  font-family: "SimHei", "Microsoft YaHei", sans-serif;
+}
+
+.boot-sub {
+  font-size: 1.2rem;
+  color: #F5E6C8;
+  letter-spacing: 0.3rem;
+  margin-bottom: 2rem;
+  opacity: 0.8;
+}
+
+.boot-tip {
+  color: #B5C9B0;
+  margin-bottom: 2rem;
+  font-size: 1rem;
+}
+
+#boot-btn {
+  font-size: 1.4rem;
+  padding: 0.8rem 3rem;
+  background: #FFE066;
+  color: #1A1A2E;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 0.3rem;
+  box-shadow: 0 6px 0 #D4A373, 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: all 0.1s;
+  font-family: inherit;
+}
+
+#boot-btn:hover {
+  background: #FFF0A0;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 #D4A373, 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+#boot-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #D4A373;
+}
+
+.boot-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin-top: 2.5rem;
+  font-size: 0.85rem;
+  color: #B5C9B0;
+}
+
+.boot-keys > div {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.5rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 224, 102, 0.2);
+}
+
+kbd {
+  display: inline-block;
+  background: #1A1A2E;
+  color: #FFE066;
+  border: 1px solid #533483;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  font-family: monospace;
+  margin-right: 4px;
+}
+
+.boot-footer {
+  margin-top: 2rem;
+  font-size: 0.75rem;
+  color: #687870;
+  letter-spacing: 0.1rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ─── 游戏主区 ─── */
+#game-wrap {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0C1F1A;
+}
+
+#game {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  background: #0C1F1A;
+  cursor: crosshair;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ─── HUD（绝对定位叠在 canvas 上） ─── */
+#hud-top {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  background: rgba(12, 31, 26, 0.85);
+  border: 2px solid #2A7A65;
+  border-radius: 8px;
+  padding: 6px 14px;
+  pointer-events: none;
+  z-index: 10;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.hud-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border-right: 1px solid rgba(255, 224, 102, 0.2);
+  white-space: nowrap;
+}
+
+.hud-cell:last-child {
+  border-right: none;
+}
+
+.hud-icon {
+  font-size: 16px;
+}
+
+.bar {
+  width: 60px;
+  height: 8px;
+  background: #1A2A26;
+  border: 1px solid #5F7A55;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFE066, #F4B6C2);
+  width: 100%;
+  transition: width 0.2s;
+}
+
+/* ─── 快捷栏 ─── */
+#hotbar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  background: rgba(12, 31, 26, 0.9);
+  border: 2px solid #2A7A65;
+  border-radius: 8px;
+  padding: 4px;
+  z-index: 10;
+}
+
+.slot {
+  width: 52px;
+  height: 52px;
+  background: #1A2A26;
+  border: 2px solid #5F7A55;
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: #F5E6C8;
+  cursor: pointer;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.slot:hover {
+  border-color: #FFE066;
+}
+
+.slot.active {
+  border-color: #FFE066;
+  background: #2A3A35;
+  box-shadow: 0 0 8px rgba(255, 224, 102, 0.6);
+}
+
+.slot-key {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 10px;
+  color: #FFE066;
+  font-weight: bold;
+  font-family: monospace;
+}
+
+.slot-count {
+  position: absolute;
+  bottom: 0;
+  right: 3px;
+  font-size: 12px;
+  color: #F5E6C8;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  font-family: monospace;
+}
+
+/* ─── 菜单按钮 ─── */
+#menu-buttons {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.menu-btn {
+  width: 44px;
+  height: 44px;
+  background: rgba(12, 31, 26, 0.9);
+  border: 2px solid #2A7A65;
+  border-radius: 8px;
+  color: #F5E6C8;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.1s;
+  font-family: inherit;
+}
+
+.menu-btn:hover {
+  border-color: #FFE066;
+  background: #2A3A35;
+}
+
+/* ─── 通用面板 ─── */
+#panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  animation: fadeIn 0.15s ease-out;
+}
+
+#panel {
+  background: #16213E;
+  border: 3px solid #FFE066;
+  border-radius: 10px;
+  width: min(640px, 90vw);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+#panel-header {
+  background: #2A7A65;
+  color: #FFE066;
+  padding: 10px 16px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 7px 7px 0 0;
+}
+
+#panel-close {
+  background: transparent;
+  border: none;
+  color: #FFE066;
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+  font-family: inherit;
+}
+
+#panel-close:hover {
+  color: #FFB3B3;
+}
+
+#panel-body {
+  padding: 16px;
+  overflow-y: auto;
+  color: #F5E6C8;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+#panel-body h3 {
+  color: #FFE066;
+  margin: 12px 0 6px;
+  font-size: 1.05rem;
+  border-bottom: 1px solid #2A7A65;
+  padding-bottom: 4px;
+}
+
+#panel-body .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  margin: 2px 0;
+  background: rgba(42, 122, 101, 0.15);
+  border-radius: 4px;
+}
+
+#panel-body .row:hover {
+  background: rgba(42, 122, 101, 0.35);
+}
+
+#panel-body .btn {
+  background: #2A7A65;
+  color: #FFE066;
+  border: none;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+#panel-body .btn:hover {
+  background: #3DDBB5;
+  color: #0C1F1A;
+}
+
+#panel-body .btn:disabled {
+  background: #5C5C5C;
+  color: #8C8C8C;
+  cursor: not-allowed;
+}
+
+#panel-body .item-icon {
+  font-size: 1.5rem;
+  display: inline-block;
+  width: 32px;
+  text-align: center;
+}
+
+#panel-body .item-name {
+  flex: 1;
+  margin: 0 8px;
+}
+
+#panel-body .item-price {
+  color: #FFE066;
+  font-weight: bold;
+  margin: 0 8px;
+  min-width: 60px;
+  text-align: right;
+}
+
+/* 对话框 */
+.dialogue-box {
+  background: rgba(12, 31, 26, 0.95);
+  border: 2px solid #FFE066;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 12px;
+  min-height: 100px;
+  position: relative;
+}
+
+.dialogue-name {
+  color: #FFE066;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+}
+
+.dialogue-text {
+  color: #F5E6C8;
+  line-height: 1.6;
+  min-height: 60px;
+}
+
+.dialogue-options {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dialogue-opt {
+  background: rgba(42, 122, 101, 0.3);
+  border: 1px solid #2A7A65;
+  color: #F5E6C8;
+  padding: 6px 12px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.dialogue-opt:hover {
+  background: rgba(42, 122, 101, 0.6);
+  border-color: #FFE066;
+}
+
+/* 任务条目 */
+.quest-item {
+  background: rgba(42, 122, 101, 0.15);
+  border-left: 3px solid #FFE066;
+  padding: 8px 12px;
+  margin: 6px 0;
+  border-radius: 4px;
+}
+
+.quest-item.done {
+  opacity: 0.5;
+  border-left-color: #5C5C5C;
+}
+
+.quest-title {
+  font-weight: bold;
+  color: #FFE066;
+}
+
+.quest-desc {
+  font-size: 0.85rem;
+  color: #B5C9B0;
+  margin-top: 2px;
+}
+
+.quest-reward {
+  font-size: 0.8rem;
+  color: #FFE066;
+  margin-top: 4px;
+}
+
+/* ─── Toast 提示 ─── */
+#toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 31, 26, 0.95);
+  color: #FFE066;
+  padding: 10px 20px;
+  border: 2px solid #FFE066;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.95rem;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ─── 事件过场 ─── */
+#event-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  text-align: center;
+}
+
+#event-text {
+  color: #FFE066;
+  font-size: 1.8rem;
+  font-weight: bold;
+  letter-spacing: 0.2rem;
+  animation: fadeIn 0.5s;
+  text-shadow: 0 0 20px rgba(255, 224, 102, 0.6);
+}
+
+/* 移动端提示 */
+@media (max-width: 768px) and (orientation: portrait) {
+  #game-wrap::before {
+    content: "请使用电脑浏览器或横屏访问以获得最佳体验";
+    position: fixed;
+    inset: 0;
+    background: #0C1F1A;
+    color: #FFE066;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    font-size: 1.2rem;
+    z-index: 999;
+  }
+}
