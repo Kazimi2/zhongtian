@@ -296,6 +296,9 @@ kbd {
   z-index: 20;
   animation: fadeIn 0.15s ease-out;
 }
+#panel-overlay[hidden] {
+  display: none !important;
+}
 
 #panel {
   background: #16213E;
@@ -521,6 +524,10 @@ kbd {
   justify-content: center;
   z-index: 50;
   text-align: center;
+}
+/* HTML hidden 属性会被 display:flex 覆盖，需显式声明 */
+#event-overlay[hidden] {
+  display: none !important;
 }
 
 #event-text {
