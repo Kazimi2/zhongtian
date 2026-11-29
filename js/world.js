@@ -24,9 +24,49 @@ const BUILDINGS = [
   { type: 'bridge',    tx: 29, ty: 16, w: 1, h: 1 },  // 桥
 ];
 
+// 简易 2D 值噪声（带平滑插值，模拟 Perlin）
+const _noiseCache = {};
+function smoothNoise(x, y) {
+  const key = `${x},${y}`;
+  if (_noiseCache[key] !== undefined) return _noiseCache[key];
+  // 整数格点随机值
+  function rand(ix, iy) {
+    const h = ((ix * 374761393) ^ (iy * 668265263)) >>> 0;
+    return h / 4294967295;
+  }
+  // 双线性插值
+  const x0 = Math.floor(x), y0 = Math.floor(y);
+  const x1 = x0 + 1, y1 = y0 + 1;
+  const fx = x - x0, fy = y - y0;
+  // 平滑函数（缓动）
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const v00 = rand(x0, y0), v10 = rand(x1, y0);
+  const v01 = rand(x0, y1), v11 = rand(x1, y1);
+  const top = v00 + (v10 - v00) * sx;
+  const bot = v01 + (v11 - v01) * sx;
+  const v = top + (bot - top) * sy;
+  _noiseCache[key] = v;
+  return v;
+}
+// 分形噪声（多频率叠加）
+function fbm(x, y) {
+  let v = 0, amp = 0.5, freq = 1;
+  for (let i = 0; i < 3; i++) {
+    v += smoothNoise(x * freq, y * freq) * amp;
+    amp *= 0.5;
+    freq *= 2;
+  }
+  return v;
+}
+
 // 生成地图
 function generateMap() {
   MAP_DATA = [];
+  // 让噪声采样的"种子"随每次新游戏变化，地图布局不一样
+  const seedOffX = (Math.random() * 100) | 0;
+  const seedOffY = (Math.random() * 100) | 0;
+
   for (let y = 0; y < MAP.H; y++) {
     const row = [];
     for (let x = 0; x < MAP.W; x++) {
@@ -35,7 +75,7 @@ function generateMap() {
       if (x === 0 || y === 0 || x === MAP.W - 1 || y === MAP.H - 1) {
         tile = TILE.WATER;
       }
-      // 右下角：桥+沙地
+      // 右下角：桥+沙地（河岸）
       else if (x >= 28 && y >= 15 && x <= 30 && y <= 19) {
         tile = (x === 29 && y === 16) ? TILE.PATH : TILE.SAND;
       }
@@ -45,28 +85,37 @@ function generateMap() {
                (x === 21 && y >= 6 && y <= 18)) {
         tile = TILE.PATH;
       }
-      // 左侧森林区
+      // 左侧森林区（聚簇树）
       else if (x <= 6 && y <= 8) {
         tile = TILE.GRASS;
-        // 撒树
-        if ((x + y * 3) % 5 === 0 && !(x === 5 && y === 4)) tile = TILE.TREE;
+        // 用低频噪声形成大片树林
+        const density = fbm((x + seedOffX) * 0.25, (y + seedOffY) * 0.25);
+        if (density > 0.42 && !(x === 5 && y === 4)) tile = TILE.TREE;
+        else if (density > 0.35) tile = TILE.BUSH;
+        else if (density > 0.3) tile = TILE.FLOWER;
       }
-      // 左下沼泽
+      // 左下沼泽（水洼聚簇）
       else if (x <= 5 && y >= 16) {
         tile = TILE.GRASS;
-        if ((x * 2 + y) % 4 === 0) tile = TILE.WATER;
+        const density = fbm((x + seedOffX) * 0.3, (y + seedOffY) * 0.3);
+        if (density > 0.45) tile = TILE.WATER;
+        else if (density > 0.38) tile = TILE.BUSH;
       }
-      // 右上山地区
+      // 右上山地区（石头聚簇）
       else if (x >= 22 && y <= 5) {
         tile = TILE.GRASS;
-        if ((x + y * 7) % 4 === 0) tile = TILE.STONE;
+        const density = fbm((x + seedOffX) * 0.3, (y + seedOffY) * 0.3);
+        if (density > 0.45) tile = TILE.STONE;
+        else if (density > 0.4) tile = TILE.TREE;
       }
-      // 撒花和灌木
+      // 中央农场周边：用噪声撒花、灌木、树（聚簇+留白）
       else {
-        const r = (x * 7 + y * 13) % 17;
-        if (r === 0) tile = TILE.FLOWER;
-        else if (r === 1) tile = TILE.BUSH;
-        else if (r === 2) tile = TILE.TREE;
+        const density = fbm((x + seedOffX) * 0.18, (y + seedOffY) * 0.18);
+        const detail = fbm((x + seedOffX) * 0.5, (y + seedOffY) * 0.5);
+        if (density > 0.55) tile = TILE.TREE;        // 高密度聚簇：树
+        else if (density > 0.48) tile = TILE.BUSH;   // 灌木边缘
+        else if (density > 0.42 || detail > 0.6) tile = TILE.FLOWER;  // 花的边缘+细节点缀
+        // density < 0.42 → 纯草地（大片留白）
       }
       row.push(tile);
     }
@@ -74,12 +123,20 @@ function generateMap() {
   }
 
   // 在 NPC 家位置放特殊瓦片
-  // Lily 森林空地 (5,4) 附近留空
+  // Lily 森林空地 (5,4) 附近留空 + 撒花
   MAP_DATA[4][5] = TILE.FLOWER;
   MAP_DATA[3][5] = TILE.FLOWER;
+  MAP_DATA[4][4] = TILE.FLOWER;
+  MAP_DATA[3][4] = TILE.FLOWER;
   // 摩根娜沼泽 (3,18) 附近
   MAP_DATA[18][3] = TILE.WATER;
   MAP_DATA[19][3] = TILE.WATER;
+  MAP_DATA[17][3] = TILE.BUSH;
+  // 农场下方花坛边撒花
+  MAP_DATA[17][12] = TILE.FLOWER;
+  MAP_DATA[17][13] = TILE.FLOWER;
+  MAP_DATA[16][17] = TILE.FLOWER;
+  MAP_DATA[17][17] = TILE.FLOWER;
 }
 
 // 检查瓦片是否可通行
@@ -201,6 +258,29 @@ function canMoveTo(px, py, r) {
 }
 
 // ─────────── 渲染世界 ───────────
+// 工具：圆角矩形
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+// 工具：hex (#FFE066) 转 "255, 224, 102"
+function hexToRgb(hex) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.substr(0, 2), 16);
+  const g = parseInt(h.substr(2, 2), 16);
+  const b = parseInt(h.substr(4, 2), 16);
+  return `${r}, ${g}, ${b}`;
+}
+
 function renderWorld(ctx) {
   // 1. 计算可见瓦片范围
   const startTx = Math.max(0, Math.floor(Camera.x / MAP.TILE));
@@ -213,7 +293,9 @@ function renderWorld(ctx) {
     for (let tx = startTx; tx <= endTx; tx++) {
       const px = tx * MAP.TILE - Camera.x;
       const py = ty * MAP.TILE - Camera.y;
-      const variant = (tx * 7 + ty * 13) % 4;
+      // 用更散乱的哈希让变体分布更自然
+      const hash = ((tx * 374761393) ^ (ty * 668265263)) >>> 0;
+      const variant = hash % 4;
       Sprites.drawTile(ctx, MAP_DATA[ty][tx], px, py, variant);
     }
   }
@@ -277,15 +359,35 @@ function renderWorld(ctx) {
   for (const item of drawList) {
     if (item.type === 'npc') {
       Sprites.drawNpc(ctx, item.id, item.drawX, item.drawY);
-      // 名字标签
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      const name = NPCS[item.id].name;
-      ctx.font = 'bold 10px monospace';
-      ctx.textAlign = 'center';
-      const tw = ctx.measureText(name).width;
-      ctx.fillRect(item.drawX + 8 - tw / 2 - 2, item.drawY - 14, tw + 4, 12);
-      ctx.fillStyle = NPCS[item.id].color;
-      ctx.fillText(name, item.drawX + 8, item.drawY - 4);
+      // 名字标签：只在玩家靠近时显示，半透明圆角底
+      const npc = NPCS[item.id];
+      const ncx = npc.pos.x * MAP.TILE + 16;
+      const ncy = npc.pos.y * MAP.TILE + 16;
+      const dist = Math.hypot(GS.player.pos.x - ncx, GS.player.pos.y - ncy);
+      if (dist < MAP.TILE * 3.5) {
+        // 距离越近越不透明
+        const alpha = Math.max(0.3, Math.min(1, 1 - (dist - MAP.TILE * 2) / (MAP.TILE * 1.5)));
+        const name = npc.name;
+        ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(name).width;
+        const bx = item.drawX + 8 - tw / 2 - 4;
+        const by = item.drawY - 16;
+        const bw = tw + 8;
+        const bh = 14;
+        // 圆角矩形底
+        ctx.fillStyle = `rgba(12, 31, 26, ${0.85 * alpha})`;
+        roundRect(ctx, bx, by, bw, bh, 3);
+        ctx.fill();
+        // 描边
+        ctx.strokeStyle = `rgba(${hexToRgb(npc.color)}, ${alpha})`;
+        ctx.lineWidth = 1;
+        roundRect(ctx, bx, by, bw, bh, 3);
+        ctx.stroke();
+        // 文字
+        ctx.fillStyle = `rgba(255, 230, 200, ${alpha})`;
+        ctx.fillText(name, item.drawX + 8, by + 11);
+      }
     } else if (item.type === 'animal') {
       Sprites.drawAnimal(ctx, item.id, item.drawX, item.drawY,
         Math.floor(Date.now() / 500) % 2);
@@ -294,14 +396,19 @@ function renderWorld(ctx) {
     }
   }
 
-  // 6. 高亮当前面对的瓦片
+  // 6. 高亮当前面对的瓦片（呼吸动画）
   const facing = getFacingTile();
   if (facing) {
     const px = facing.tx * MAP.TILE - Camera.x;
     const py = facing.ty * MAP.TILE - Camera.y;
-    ctx.strokeStyle = 'rgba(255, 224, 102, 0.8)';
+    const pulse = (Math.sin(Date.now() / 200) + 1) / 2; // 0~1
+    ctx.strokeStyle = `rgba(255, 224, 102, ${0.5 + pulse * 0.4})`;
     ctx.lineWidth = 2;
-    ctx.strokeRect(px + 1, py + 1, MAP.TILE - 2, MAP.TILE - 2);
+    ctx.strokeRect(px + 1.5, py + 1.5, MAP.TILE - 3, MAP.TILE - 3);
+    // 内框
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.3 + pulse * 0.3})`;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 3, py + 3, MAP.TILE - 6, MAP.TILE - 6);
   }
 }
 

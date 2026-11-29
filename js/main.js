@@ -115,24 +115,21 @@
   }
 
   function renderSky() {
-    // 根据时段画天空渐变作为画面背景（在地图下方能看到）
-    // 这里直接用 canvas 背景
+    // 不再使用机械全屏渐变，仅作为 canvas 底色（地图瓦片会盖住大部分）
+    // 颜色按时段定，明亮的暖色调
     const phase = GS.time.dayPhase;
-    let topColor, bottomColor;
+    let bgColor;
     if (phase === 'day') {
-      topColor = '#9DADF0';
-      bottomColor = '#A8D8A0';
+      // 白天：明亮春绿，避免画面发灰
+      bgColor = '#7BAE3D';
     } else if (phase === 'evening') {
-      topColor = '#C490D1';
-      bottomColor = '#FFB3B3';
+      // 黄昏：暖橙
+      bgColor = '#D4925A';
     } else {
-      topColor = '#0F3460';
-      bottomColor = '#16213E';
+      // 夜晚：深蓝紫
+      bgColor = '#1A2A4E';
     }
-    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    grad.addColorStop(0, topColor);
-    grad.addColorStop(1, bottomColor);
-    ctx.fillStyle = grad;
+    ctx.fillStyle = bgColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
 

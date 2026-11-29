@@ -144,30 +144,33 @@ kbd {
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
 }
 
-/* ─── HUD（绝对定位叠在 canvas 上） ─── */
+/* ─── HUD（绝对定位叠在 canvas 上，星露谷风木质面板） ─── */
 #hud-top {
   position: fixed;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 12px;
-  background: rgba(12, 31, 26, 0.85);
-  border: 2px solid #2A7A65;
-  border-radius: 8px;
+  gap: 10px;
+  background: linear-gradient(180deg, #5A3A1F 0%, #3A2410 100%);
+  border: 2px solid #1A1008;
+  box-shadow: inset 0 1px 0 #7A4F2A, inset 0 -2px 0 #1A1008, 0 4px 8px rgba(0,0,0,0.4);
+  border-radius: 6px;
   padding: 6px 14px;
   pointer-events: none;
   z-index: 10;
   font-size: 14px;
   font-weight: bold;
+  color: #FFE066;
+  text-shadow: 1px 1px 0 #1A1008;
 }
 
 .hud-cell {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 8px;
-  border-right: 1px solid rgba(255, 224, 102, 0.2);
+  padding: 0 10px;
+  border-right: 1px solid rgba(255, 224, 102, 0.15);
   white-space: nowrap;
 }
 
@@ -180,22 +183,24 @@ kbd {
 }
 
 .bar {
-  width: 60px;
-  height: 8px;
-  background: #1A2A26;
-  border: 1px solid #5F7A55;
-  border-radius: 4px;
+  width: 64px;
+  height: 10px;
+  background: #1A1008;
+  border: 1px solid #1A1008;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #FFE066, #F4B6C2);
+  background: linear-gradient(180deg, #FFE066 0%, #F4B6C2 50%, #C44545 100%);
   width: 100%;
   transition: width 0.2s;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
 }
 
-/* ─── 快捷栏 ─── */
+/* ─── 快捷栏（木质风） ─── */
 #hotbar {
   position: fixed;
   bottom: 14px;
@@ -203,19 +208,21 @@ kbd {
   transform: translateX(-50%);
   display: flex;
   gap: 4px;
-  background: rgba(12, 31, 26, 0.9);
-  border: 2px solid #2A7A65;
-  border-radius: 8px;
-  padding: 4px;
+  background: linear-gradient(180deg, #5A3A1F 0%, #3A2410 100%);
+  border: 2px solid #1A1008;
+  box-shadow: inset 0 1px 0 #7A4F2A, inset 0 -2px 0 #1A1008, 0 4px 8px rgba(0,0,0,0.4);
+  border-radius: 6px;
+  padding: 5px;
   z-index: 10;
 }
 
 .slot {
   width: 52px;
   height: 52px;
-  background: #1A2A26;
-  border: 2px solid #5F7A55;
-  border-radius: 4px;
+  background: linear-gradient(180deg, #2A1A0E 0%, #1A1008 100%);
+  border: 2px solid #1A1008;
+  box-shadow: inset 0 1px 0 #4A2A18, inset 0 -1px 0 #000;
+  border-radius: 3px;
   position: relative;
   display: flex;
   align-items: center;
@@ -223,17 +230,18 @@ kbd {
   font-size: 26px;
   color: #F5E6C8;
   cursor: pointer;
-  transition: border-color 0.1s, background 0.1s;
+  transition: all 0.1s;
 }
 
 .slot:hover {
   border-color: #FFE066;
+  box-shadow: inset 0 1px 0 #7A4F2A, 0 0 6px rgba(255, 224, 102, 0.4);
 }
 
 .slot.active {
   border-color: #FFE066;
-  background: #2A3A35;
-  box-shadow: 0 0 8px rgba(255, 224, 102, 0.6);
+  background: linear-gradient(180deg, #3A2A18 0%, #2A1A0E 100%);
+  box-shadow: inset 0 1px 0 #FFE066, 0 0 10px rgba(255, 224, 102, 0.7);
 }
 
 .slot-key {
@@ -257,7 +265,7 @@ kbd {
   font-family: monospace;
 }
 
-/* ─── 菜单按钮 ─── */
+/* ─── 菜单按钮（木质风） ─── */
 #menu-buttons {
   position: fixed;
   bottom: 14px;
@@ -270,10 +278,11 @@ kbd {
 .menu-btn {
   width: 44px;
   height: 44px;
-  background: rgba(12, 31, 26, 0.9);
-  border: 2px solid #2A7A65;
-  border-radius: 8px;
-  color: #F5E6C8;
+  background: linear-gradient(180deg, #5A3A1F 0%, #3A2410 100%);
+  border: 2px solid #1A1008;
+  box-shadow: inset 0 1px 0 #7A4F2A, inset 0 -2px 0 #1A1008;
+  border-radius: 6px;
+  color: #FFE066;
   font-size: 20px;
   cursor: pointer;
   transition: all 0.1s;
@@ -282,7 +291,7 @@ kbd {
 
 .menu-btn:hover {
   border-color: #FFE066;
-  background: #2A3A35;
+  box-shadow: inset 0 1px 0 #7A4F2A, 0 0 8px rgba(255, 224, 102, 0.5);
 }
 
 /* ─── 通用面板 ─── */
